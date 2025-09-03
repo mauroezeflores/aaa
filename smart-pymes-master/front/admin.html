@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="login.js"></script>
+    <title>Panel de Administración - Sistema de Control</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="admin-header">
+        <h1>👨‍💼 Panel de Administración</h1>
+        <p>Gestión de empleados del sistema</p>
+        <a href="index.html" class="back-to-main">← Volver al Menú Principal</a>
+      </div>
+
+      <div class="admin-dashboard">
+        <div id="adminOptions" class="admin-options">
+          <div class="admin-card register" onclick="showRegisterSection()">
+            <i>👤➕</i>
+            <h3>Registrar Empleado</h3>
+            <p>Agregar nuevo empleado al sistema</p>
+          </div>
+
+          <div class="admin-card list" onclick="showEmployeeList()">
+            <i>👥📋</i>
+            <h3>Ver Lista de Empleados</h3>
+            <p>Consultar empleados registrados</p>
+          </div>
+        </div>
+
+        <!-- Register employee section -->
+        <div id="registerSection" class="admin-section">
+          <button class="back-btn" onclick="showAdminOptions()">
+            ← Volver
+          </button>
+          <h3>📝 Registrar Nuevo Empleado</h3>
+
+          <div class="form-group">
+            <label>DNI:</label>
+            <input type="text" id="empleadoDni" placeholder="Ingrese DNI" />
+          </div>
+          <div class="form-group">
+            <label>Nombre:</label>
+            <input
+              type="text"
+              id="empleadoNombre"
+              placeholder="Ingrese nombre"
+            />
+          </div>
+          <div class="form-group">
+            <label>Apellido:</label>
+            <input
+              type="text"
+              id="empleadoApellido"
+              placeholder="Ingrese apellido"
+            />
+          </div>
+
+          <!-- Added file upload option alongside camera capture -->
+          <div class="form-group">
+            <label>Foto del empleado:</label>
+            <div style="margin-bottom: 1rem">
+              <button
+                type="button"
+                class="camera-btn"
+                onclick="togglePhotoMethod('camera')"
+                id="useCameraBtn"
+              >
+                📷 Usar Cámara
+              </button>
+              <button
+                type="button"
+                class="camera-btn"
+                onclick="togglePhotoMethod('file')"
+                id="useFileBtn"
+                style="background: linear-gradient(135deg, #6f42c1, #e83e8c)"
+              >
+                📁 Subir Archivo
+              </button>
+            </div>
+
+            <div id="cameraMethod" class="camera-container">
+              <video id="registerVideo" autoplay playsinline></video>
+              <canvas id="registerCanvas"></canvas>
+              <div id="capturedPhotoContainer"></div>
+              <div class="camera-controls">
+                <button
+                  type="button"
+                  class="camera-btn"
+                  id="capturePhotoBtn"
+                  onclick="captureEmployeePhoto()"
+                >
+                  📸 Capturar Foto
+                </button>
+                <button
+                  type="button"
+                  class="camera-btn"
+                  id="retakePhotoBtn"
+                  onclick="retakeEmployeePhoto()"
+                  style="display: none"
+                >
+                  🔄 Tomar Otra Foto
+                </button>
+              </div>
+            </div>
+
+            <div id="fileMethod" class="camera-container" style="display: none">
+              <input
+                type="file"
+                id="empleadoFoto"
+                accept="image/*"
+                onchange="handleFileUpload(this)"
+                style="
+                  width: 100%;
+                  padding: 0.75rem;
+                  border: 2px solid #ddd;
+                  border-radius: 8px;
+                "
+              />
+              <div id="uploadedPhotoContainer"></div>
+            </div>
+          </div>
+
+          <button class="btn btn-success" onclick="registrarEmpleado()">
+            Registrar Empleado
+          </button>
+        </div>
+
+        <!-- Employee list section -->
+        <div id="listSection" class="admin-section">
+          <button class="back-btn" onclick="showAdminOptions()">
+            ← Volver
+          </button>
+          <h3>👥 Lista de Empleados Registrados</h3>
+          <div id="employeeList" class="employee-list"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      let empleados = [];
+
+      function cargarEmpleados() {
+        const savedEmpleados = localStorage.getItem("empleados");
+        if (savedEmpleados) {
+          empleados = JSON.parse(savedEmpleados);
+        } else {
+          empleados = [
+            {
+              dni: "12345678",
+              nombre: "Juan",
+              apellido: "Pérez",
+              foto: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iIzMzNzNkYyIvPjx0ZXh0IHg9IjUwIiB5PSI1NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SlA8L3RleHQ+PC9zdmc+",
+            },
+          ];
+        }
+      }
+
+      function mostrarEmpleados() {
+        const lista = document.getElementById("employeeList");
+        lista.innerHTML = "";
+
+        if (empleados.length === 0) {
+          lista.innerHTML =
+            '<p style="text-align: center; color: #666; padding: 2rem;">No hay empleados registrados</p>';
+          return;
+        }
+
+        empleados.forEach((empleado) => {
+          const item = document.createElement("div");
+          item.className = "employee-item";
+          item.innerHTML = `
+                    <img src="${empleado.foto}" alt="Foto" class="employee-photo">
+                    <div class="employee-info">
+                        <strong>${empleado.nombre} ${empleado.apellido}</strong>
+                        <small>DNI: ${empleado.dni}</small>
+                    </div>
+                `;
+          lista.appendChild(item);
+        });
+      }
+
+      function showAdminOptions() {
+        document.getElementById("adminOptions").style.display = "grid";
+        document.getElementById("registerSection").classList.remove("active");
+        document.getElementById("listSection").classList.remove("active");
+      }
+
+      function showRegisterSection() {
+        document.getElementById("adminOptions").style.display = "none";
+        document.getElementById("registerSection").classList.add("active");
+        startCamera("registerVideo");
+      }
+
+      function showEmployeeList() {
+        document.getElementById("adminOptions").style.display = "none";
+        document.getElementById("listSection").classList.add("active");
+        mostrarEmpleados();
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        cargarEmpleados();
+        console.log("Panel de Administración iniciado");
+      });
+      function togglePhotoMethod(method) {
+        currentPhotoMethod = method;
+        const cameraMethod = document.getElementById("cameraMethod");
+        const fileMethod = document.getElementById("fileMethod");
+        const useCameraBtn = document.getElementById("useCameraBtn");
+        const useFileBtn = document.getElementById("useFileBtn");
+
+        if (method === "camera") {
+          cameraMethod.style.display = "block";
+          fileMethod.style.display = "none";
+          useCameraBtn.style.background =
+            "linear-gradient(135deg, #28a745, #20c997)";
+          useFileBtn.style.background =
+            "linear-gradient(135deg, #6f42c1, #e83e8c)";
+          setTimeout(() => {
+            startCamera("registerVideo");
+          }, 100);
+          // Clear file upload
+          document.getElementById("empleadoFoto").value = "";
+          document.getElementById("uploadedPhotoContainer").innerHTML = "";
+        } else {
+          cameraMethod.style.display = "none";
+          fileMethod.style.display = "block";
+          useFileBtn.style.background =
+            "linear-gradient(135deg, #28a745, #20c997)";
+          useCameraBtn.style.background =
+            "linear-gradient(135deg, #6f42c1, #e83e8c)";
+          stopCamera();
+          // Clear camera capture
+          capturedEmployeePhoto = null;
+          document.getElementById("capturedPhotoContainer").innerHTML = "";
+          document.getElementById("capturePhotoBtn").style.display =
+            "inline-block";
+          document.getElementById("retakePhotoBtn").style.display = "none";
+        }
+      }
+      function retakeEmployeePhoto() {
+        capturedEmployeePhoto = null;
+        document.getElementById("capturedPhotoContainer").innerHTML = "";
+        startCamera("registerVideo");
+        document.getElementById("capturePhotoBtn").style.display =
+          "inline-block";
+        document.getElementById("retakePhotoBtn").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

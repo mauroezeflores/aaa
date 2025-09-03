@@ -1,0 +1,55 @@
+# --- Dependencias y cachés ---
+node_modules
+.npm
+.yarn
+.pnpm-store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.bun
+
+# --- Compilados / builds / caches ---
+dist
+build
+.out
+.next
+.cache
+coverage
+
+# --- Archivos de entorno / secretos ---
+.env
+.env.*
+!.env.example
+
+# --- Estado en runtime (no lo empaquetes en la imagen) ---
+uploads
+data
+tmp
+logs
+*.log
+
+# --- Tests ---
+__tests__
+__mocks__
+*.spec.*
+*.test.*
+
+# --- Editor / SO ---
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Control de versiones ---
+.git
+.gitignore
+
+# --- Archivos de infra que no necesita la imagen de la app ---
+docker-compose.yml
+db-init
+
+# --- Asegurar que los modelos sí se incluyan ---
+!models/**

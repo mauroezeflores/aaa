@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Control de Empleados</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="login.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🏢 Sistema de Control</h1>
+        <p>Gestión de acceso de empleados con reconocimiento facial</p>
+      </div>
+
+      <!-- Main menu - now can be hidden when admin dashboard is active -->
+      <div id="mainMenu" class="main-menu">
+        <div class="menu-card admin" onclick="openModal('adminModal')">
+          <i>👨‍💼</i>
+          <h3>Login Administrador</h3>
+          <p>Acceso para administradores del sistema</p>
+        </div>
+
+        <div class="menu-card ingreso" onclick="openModal('ingresoModal')">
+          <i>🚪➡️</i>
+          <h3>Ingreso Empleado</h3>
+          <p>Registro de entrada con reconocimiento facial</p>
+        </div>
+
+        <div class="menu-card egreso" onclick="openModal('egresoModal')">
+          <i>🚪⬅️</i>
+          <h3>Egreso Empleado</h3>
+          <p>Registro de salida con reconocimiento facial</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Admin - Simplified to only handle login -->
+    <div id="adminModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>🔐 Login Administrador</h2>
+          <span class="close" onclick="closeModal('adminModal')">&times;</span>
+        </div>
+
+        <div class="form-group">
+          <label>Usuario:</label>
+          <input type="text" id="adminUser" placeholder="Ingrese usuario" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña:</label>
+          <input
+            type="password"
+            id="adminPass"
+            placeholder="Ingrese contraseña"
+          />
+        </div>
+        <button class="btn" onclick="loginAdmin()">Iniciar Sesión</button>
+      </div>
+    </div>
+
+    <!-- Modal Ingreso -->
+    <div id="ingresoModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>🚪➡️ Ingreso de Empleado</h2>
+          <span class="close" onclick="closeModal('ingresoModal')"
+            >&times;</span
+          >
+        </div>
+
+        <div class="camera-container">
+          <video id="video" autoplay></video>
+          <canvas id="canvas"></canvas>
+        </div>
+
+        <button class="btn btn-success" onclick="capturarIngreso()">
+          📸 Capturar y Verificar Ingreso
+        </button>
+
+        <div id="ingresoResult"></div>
+      </div>
+    </div>
+
+    <!-- Modal Egreso -->
+    <div id="egresoModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>🚪⬅️ Egreso de Empleado</h2>
+          <span class="close" onclick="closeModal('egresoModal')">&times;</span>
+        </div>
+
+        <div class="camera-container">
+          <video id="videoEgreso" autoplay></video>
+          <canvas id="canvasEgreso"></canvas>
+        </div>
+
+        <button class="btn btn-danger" onclick="capturarEgreso()">
+          📸 Capturar y Verificar Egreso
+        </button>
+
+        <div id="egresoResult"></div>
+      </div>
+    </div>
+  </body>
+</html>

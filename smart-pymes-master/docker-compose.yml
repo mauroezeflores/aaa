@@ -1,0 +1,47 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: smartpymes-db
+    environment:
+      POSTGRES_DB: smartpymes
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      proxy_network:
+        ipv4_address: 172.20.0.20
+
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartpymes-app
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/smartpymes
+      API_KEY: my-api-key
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads_data:/usr/src/app/uploads     # ⬅️ persiste imágenes
+      - local_embeddings_data:/usr/src/app/data
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      proxy_network:
+        ipv4_address: 172.20.0.30
+
+volumes:
+  pgdata:
+  uploads_data:
+  local_embeddings_data:
+
+networks:
+  proxy_network:
+    external: true
